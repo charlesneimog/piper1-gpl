@@ -84,6 +84,24 @@ if(NOT DEFINED ONNXRUNTIME_DIR)
             # Linux ARM 32-bit
             set(ONNXRUNTIME_PREFIX "onnxruntime-linux-arm32-${ONNXRUNTIME_VERSION}")
             set(ONNXRUNTIME_URL "https://github.com/synesthesiam/prebuilt-apps/releases/download/v1.0/onnxruntime-linux-arm32-${ONNXRUNTIME_VERSION}.tgz")
+        elseif(EMSCRIPTEN)
+            if(NOT ONNXRUNTIME_WEBASSEMBLY_STATICLIBRARY)
+                message(
+                    FATAL_ERROR
+                    "To compile onnxruntime with Emscripten, you must provide ONNXRUNTIME_WEBASSEMBLY_STATICLIBRARY"
+            )
+            endif()
+            add_library(onnxruntime STATIC IMPORTED GLOBAL)
+            set_target_properties(
+                onnxruntime PROPERTIES IMPORTED_LOCATION
+                    ${ONNXRUNTIME_WEBASSEMBLY_STATICLIBRARY})
+
+            if(NOT ONNXRUNTIME_WEBASSEMBLY_INCLUDE)
+                message(
+                    FATAL_ERROR
+                        "To compile onnxruntime with Emscripten, you must provide ONNXRUNTIME_WEBASSEMBLY_INCLUDE"
+                )
+            endif()
         else()
             message(FATAL_ERROR "Unsupported architecture for onnxruntime")
         endif()
